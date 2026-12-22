@@ -14,9 +14,10 @@ export function useCanvasState() {
 
   const setTool = (tool: CanvasTool) => {
     if (tool !== 'image') imageWorkflow.cancel()
-    if (tool !== 'line' && tool !== 'tape') drawWorkflow.cancelLine()
-    if (tool !== 'draw') drawWorkflow.cancelFree()
-    if (!['image', 'line', 'tape', 'draw'].includes(tool)) canvasState.value = 'idle'
+    drawWorkflow.cancelLine()
+    drawWorkflow.cancelFree()
+    // Always reset: a leftover 'drawing' state would make the new tool ignore clicks
+    canvasState.value = 'idle'
     currentTool.value = tool
   }
 

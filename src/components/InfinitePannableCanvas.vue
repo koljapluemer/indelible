@@ -2,7 +2,7 @@
   <div
     ref="canvasContainer"
     data-canvas="true"
-    class="relative w-full h-full overflow-hidden bg-base-200"
+    class="relative w-full h-full overflow-clip bg-base-200"
     :class="[
       isPanMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair'
     ]"
@@ -13,12 +13,18 @@
     @wheel.prevent="handleWheel"
     @click="handleCanvasClick"
   >
-    <!-- Grid pattern background -->
+    <!-- Grid is part of the canvas world: it pans and zooms with the elements -->
     <div class="absolute inset-0 opacity-30">
       <svg class="w-full h-full">
         <defs>
-          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" stroke-width="0.5"/>
+          <pattern
+            id="grid"
+            :width="GRID_CELL"
+            :height="GRID_CELL"
+            patternUnits="userSpaceOnUse"
+            :patternTransform="gridTransform"
+          >
+            <path :d="`M ${GRID_CELL} 0 L 0 0 0 ${GRID_CELL}`" fill="none" stroke="currentColor" stroke-width="0.5"/>
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#grid)" />
@@ -43,12 +49,15 @@
       >
         <slot :element="element" />
       </div>
+
+      <!-- Live text editor: same layer and coordinates as committed elements -->
+      <slot name="editor" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useViewport } from '../composables/useViewport'
 import { useCanvasState } from '../composables/useCanvasState'
 import type { CanvasElement } from '../stores/database'
@@ -59,7 +68,7 @@ interface CanvasProps {
 }
 
 interface CanvasEmits {
-  addText: [canvasX: number, canvasY: number, clientX: number, clientY: number]
+  addText: [canvasX: number, canvasY: number]
   addImage: [canvasX: number, canvasY: number]
   startLine: [canvasX: number, canvasY: number]
   finishLine: [canvasX: number, canvasY: number]
@@ -76,6 +85,15 @@ const canvas = ref<HTMLElement>()
 
 const { viewport, setViewport, screenToCanvas, cssTransform } = useViewport()
 const canvasState = useCanvasState()
+
+// College-block squares in canvas px: 14px canvas text is about 1.5 cells high
+const GRID_CELL = 10
+
+// Same transform as cssTransform, but SVG attributes take unitless numbers
+const gridTransform = computed(() => {
+  const { x, y, scale } = viewport.value
+  return `translate(${x} ${y}) scale(${scale})`
+})
 
 const isPanning = ref(false)
 const lastPanPoint = ref({ x: 0, y: 0 })
@@ -139,7 +157,9 @@ const stopPanning = () => {
 
 const handleWheel = (event: WheelEvent) => {
   const scaleFactor = event.deltaY > 0 ? 0.9 : 1.1
-  const newScale = Math.max(0.1, Math.min(3, viewport.value.scale * scaleFactor))
+  let newScale = Math.max(0.1, Math.min(3, viewport.value.scale * scaleFactor))
+  // 0.9/1.1 steps never land on 100% again; snap so text can render pixel-crisp
+  if (Math.abs(newScale - 1) < 0.02) newScale = 1
 
   if (newScale === viewport.value.scale) return
 
@@ -175,10 +195,8 @@ const handleCanvasClick = (event: MouseEvent) => {
   } else if (state === 'idle') {
     if (tool === 'line' || tool === 'tape') {
       emit('startLine', canvasX, canvasY)
-    } else if (tool === 'draw') {
-      emit('startDraw', canvasX, canvasY)
     } else if (tool === 'text') {
-      emit('addText', canvasX, canvasY, event.clientX, event.clientY)
+      emit('addText', canvasX, canvasY)
     }
   }
 }

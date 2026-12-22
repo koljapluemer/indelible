@@ -152,8 +152,14 @@ export function useCanvasManager() {
         timestamp: Date.now()
       }
 
-      await db.canvasElements.add(element)
+      // Show it immediately (same tick the editor hides), then persist
       elements.value.push(element)
+      try {
+        await db.canvasElements.add(element)
+      } catch (error) {
+        elements.value = elements.value.filter(e => e.id !== element.id)
+        throw error
+      }
 
       // Update canvas timestamp
       await db.canvases.update(currentCanvas.value.id, { updatedAt: Date.now() })

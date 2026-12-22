@@ -20,7 +20,8 @@ export function useViewport() {
   )
 
   const setViewport = (v: { x: number; y: number; scale: number }) => {
-    viewport.value = v
+    // Whole-pixel translation keeps text on the pixel grid
+    viewport.value = { x: Math.round(v.x), y: Math.round(v.y), scale: v.scale }
   }
 
   return {

@@ -50,16 +50,16 @@ const handleToolChange = async (tool: 'pan' | 'text' | 'image' | 'line' | 'tape'
 
 // ── Text ────────────────────────────────────────────────────────────────────
 
-const handleAddText = (canvasX: number, canvasY: number, clientX: number, clientY: number) => {
+const handleAddText = (canvasX: number, canvasY: number) => {
   if (canvasState.currentTool.value === 'text' && canvasState.canvasState.value === 'idle') {
     isStartingTextInput.value = true
-    textWorkflow.start(canvasX, canvasY, clientX, clientY)
+    textWorkflow.start(canvasX, canvasY)
     canvasState.startTextInput()
   }
 }
 
-const handleTextConfirm = async (html: string) => {
-  await textWorkflow.confirm(html)
+const handleTextConfirm = (html: string) => {
+  textWorkflow.confirm(html)
   canvasState.completeTextInput()
 }
 
@@ -201,11 +201,11 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex h-screen w-screen overflow-hidden" data-theme="light">
+  <div class="flex h-screen w-screen overflow-clip" data-theme="light">
     <Sidebar ref="sidebarRef" />
 
     <!-- Canvas area — all overlays are position:absolute relative to this div -->
-    <div ref="canvasAreaRef" class="flex-1 relative overflow-hidden">
+    <div ref="canvasAreaRef" class="flex-1 min-w-0 min-h-0 relative overflow-clip">
       <InfinitePannableCanvas
         :is-pan-mode="canvasState.currentTool.value === 'pan'"
         :elements="canvasManager.elements.value"
@@ -229,6 +229,16 @@ onUnmounted(() => {
           <CanvasLine    v-else-if="element.type === 'line'"    :element="element" />
           <CanvasTape    v-else-if="element.type === 'tape'"    :element="element" />
           <CanvasDrawing v-else-if="element.type === 'drawing'" :element="element" />
+        </template>
+
+        <template #editor>
+          <TextInput
+            ref="textInputRef"
+            :is-visible="textWorkflow.isActive.value"
+            :position="textWorkflow.canvasPosition.value"
+            @confirm="handleTextConfirm"
+            @cancel="handleTextCancel"
+          />
         </template>
       </InfinitePannableCanvas>
 
@@ -262,14 +272,6 @@ onUnmounted(() => {
       :current-tool="canvasState.currentTool.value"
       :canvas-state="canvasState.canvasState.value"
       @tool-changed="handleToolChange"
-    />
-
-    <TextInput
-      ref="textInputRef"
-      :is-visible="textWorkflow.isActive.value"
-      :position="textWorkflow.screenPosition.value"
-      @confirm="handleTextConfirm"
-      @cancel="handleTextCancel"
     />
   </div>
 </template>

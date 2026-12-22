@@ -17,3 +17,23 @@ html, body {
   height: 100vh;
   width: 100vw;
 }
+
+/* Canvas text: applied to both the live editor and committed text.
+   Anything that affects layout must live here so confirming changes nothing. */
+.canvas-text {
+  width: max-content;      /* never auto-wrap: lines break only on Enter */
+  min-width: 1px;
+  white-space: break-spaces;
+  word-wrap: break-word;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0;
+}
+
+.canvas-text pre {
+  white-space: pre-wrap;
+}
+
+/* Saved blank lines are <p></p>; keep them one line tall like in the editor */
+.canvas-text p:empty::before {
+  content: "\200b";
+}
