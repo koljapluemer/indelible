@@ -1,4 +1,4 @@
-![Screenshot](indelible.webp)
+![Screenshot](doc/indelible.webp)
 
 # Indelible
 
@@ -36,7 +36,7 @@ Minimalist, local-first.
   - Typography shortcuts: `(c)` → ©, `->` → →, etc.
 - **Keyboard Shortcuts**: Ctrl/Cmd + B/I/U for bold/italic/underline
 - **Styling**: Rendered with Tailwind Typography for professional appearance
-- Click outside text editor or press Escape to save
+- Click outside the text editor to save, press Escape to discard
 
 #### Image Tool (I)
 - Paste images directly from clipboard
