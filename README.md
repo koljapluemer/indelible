@@ -2,6 +2,10 @@
 
 # Indelible
 
+[![An infinite canvas with a heading, a list and a long line being typed](doc/media/text.webp)](doc/media/text.mp4)
+
+[Watch it](doc/media/text.mp4): typing on the canvas, a line that runs past the edge, and typing while zoomed out (25 seconds, no sound)
+
 A note-taking web app with no undo. The idea: Free thinking over perfectionism.
 
 Minimalist, local-first.
